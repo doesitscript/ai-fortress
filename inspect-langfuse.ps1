@@ -19,3 +19,4 @@ Write-Host "docker exec langfuse env" -ForegroundColor Green
 Write-Host "`n=== To see specific variable (example): ===" -ForegroundColor Yellow
 Write-Host "docker exec langfuse printenv DATABASE_URL" -ForegroundColor Green
 
+

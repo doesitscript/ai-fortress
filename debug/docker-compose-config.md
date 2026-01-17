@@ -1,0 +1,1 @@
+ docker compose config | Select-String -Pattern "langfuse" -Context 10,20

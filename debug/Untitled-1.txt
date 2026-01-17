@@ -1,0 +1,13 @@
+langfuse          | Prisma schema loaded from packages/shared/prisma/schema.prisma
+langfuse          | Datasource "db": PostgreSQL database "langfuse", schema "public" at "postgres:5432"
+
+                                                                     
+openwebui         | Loading WEBUI_SECRET_KEY from file, not provided as an environment variable.                                                         
+openwebui         | Loading WEBUI_SECRET_KEY from .webui_secret_key
+lf_clickhouse     | /entrypoint.sh: create new user 'langfuse' instead 'default'                                                                         
+lf_clickhouse     | ClickHouse Database directory appears to contain a database; Skipping initialization
+lf_clickhouse     | Processing configuration file '/etc/clickhouse-server/config.xml'.                                                                   
+lf_clickhouse     | Merging configuration file '/etc/clickhouse-server/config.d/docker_related_config.xml'.
+lf_clickhouse     | Logging trace to /var/log/clickhouse-server/clickhouse-server.log                                                                    
+lf_clickhouse     | Logging errors to /var/log/clickhouse-server/clickhouse-server.err.log                                                               
+langfuse          | Script executed successfully.
