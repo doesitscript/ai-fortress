@@ -1,0 +1,9 @@
+.env
+logs/*.jsonl
+logs/*.log
+.DS_Store
+node_modules/
+
+# editor
+.vscode/
+.idea/
