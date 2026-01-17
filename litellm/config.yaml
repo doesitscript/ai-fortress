@@ -2,10 +2,12 @@ general_settings:
   master_key: "os.environ/LITELLM_MASTER_KEY"
 
 litellm_settings:
-  callbacks: ["langfuse"]
-  langfuse_host: "os.environ/LANGFUSE_HOST"
-  langfuse_public_key: "os.environ/LANGFUSE_PUBLIC_KEY"
-  langfuse_secret_key: "os.environ/LANGFUSE_SECRET_KEY"
+  # Langfuse callback - uncomment when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set in .env
+  # After creating a project in Langfuse UI (http://localhost:3000), add the keys to .env and uncomment:
+  # callbacks: ["langfuse"]
+  # langfuse_host: "os.environ/LANGFUSE_HOST"
+  # langfuse_public_key: "os.environ/LANGFUSE_PUBLIC_KEY"
+  # langfuse_secret_key: "os.environ/LANGFUSE_SECRET_KEY"
 
 model_list:
   # Local models via your Ollama (8GB-friendly defaults)

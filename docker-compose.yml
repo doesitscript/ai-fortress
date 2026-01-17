@@ -1,7 +1,7 @@
 services:
   # ---------------- Langfuse storage ----------------
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17
     container_name: lf_postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
 
   clickhouse:
-    image: clickhouse/clickhouse-server:24.3
+    image: clickhouse/clickhouse-server:25.8
     container_name: lf_clickhouse
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
@@ -63,7 +63,7 @@ services:
       REDIS_URL: redis://redis:6379
       # ClickHouse
       CLICKHOUSE_URL: http://clickhouse:8123
-      CLICKHOUSE_MIGRATION_URL: clickhouse+native://${CLICKHOUSE_USER}:${CLICKHOUSE_PASSWORD}@clickhouse:9000/${CLICKHOUSE_DB}
+      CLICKHOUSE_MIGRATION_URL: clickhouse://${CLICKHOUSE_USER}:${CLICKHOUSE_PASSWORD}@clickhouse:9000/${CLICKHOUSE_DB}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
@@ -91,10 +91,11 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
 
-      # Langfuse loggingdoccer-compose down
-      LANGFUSE_HOST: http://langfuse:3000
+      # Langfuse logging (uncomment when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set in .env)
+      # After creating a project in Langfuse UI, add keys to .env and uncomment these lines:
+      # LANGFUSE_HOST: http://langfuse:3000
       # LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
-      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      # LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
 
     command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "2"]
     restart: unless-stopped
