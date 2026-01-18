@@ -7,3 +7,6 @@ GRANT ALL ON SCHEMA public TO langfuse;
 GRANT ALL ON SCHEMA public TO public;
 SQL
 
+
+
+

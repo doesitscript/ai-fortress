@@ -9,7 +9,14 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   redis:
     image: redis:7-alpine
@@ -17,7 +24,14 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   clickhouse:
     image: clickhouse/clickhouse-server:25.8
@@ -32,25 +46,37 @@ services:
         hard: 262144
     volumes:
       - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8123/ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   # ---------------- Langfuse ----------------
   langfuse:
-    image: langfuse/langfuse:2
+    image: langfuse/langfuse:3.147.0
     container_name: langfuse
+    env_file:
+      - .env
     depends_on:
-      - postgres
-      - redis
-      - clickhouse
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
     ports:
       - "3000:3000"
     environment:
     
       NODE_ENV: production
-      NEXTAUTH_URL: ${LANGFUSE_URL}
-      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${LANGFUSE_URL} # r
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET} #r
       SALT: ${ENCRYPTION_KEY}
-      TELEMETRY_ENABLED: "false"
+      TELEMETRY_ENABLED: "true"
       LANGFUSE_INIT_USER_EMAIL: langfuse@langfuse.com
       LANGFUSE_INIT_PROJECT_ID: langfuse
       LANGFUSE_INIT_ORG_ID: langfuse
@@ -63,23 +89,32 @@ services:
       REDIS_URL: redis://redis:6379
       # ClickHouse
       CLICKHOUSE_URL: http://clickhouse:8123
+      # Migration URL with credentials (required for migrations)
       CLICKHOUSE_MIGRATION_URL: clickhouse://${CLICKHOUSE_USER}:${CLICKHOUSE_PASSWORD}@clickhouse:9000/${CLICKHOUSE_DB}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
 
+      # DEBUG LANGFUSE_LOG_LEVEL
+
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   # ---------------- LiteLLM (OpenAI-compatible gateway) ----------------
   litellm:
     image: ghcr.io/berriai/litellm:main-latest
     container_name: litellm
+    env_file:
+      - .env
     depends_on:
-      - langfuse
+      langfuse:
+        condition: service_started
     ports:
       - "4000:4000"
     volumes:
       - ./litellm/config.yaml:/app/config.yaml:ro
+      - ./logs/litellm:/app/logs
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
 
@@ -93,19 +128,28 @@ services:
 
       # Langfuse logging (uncomment when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set in .env)
       # After creating a project in Langfuse UI, add keys to .env and uncomment these lines:
-      # LANGFUSE_HOST: http://langfuse:3000
-      # LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
-      # LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_HOST: http://langfuse:3000
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
 
-    command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "2"]
+    # Tee stdout/stderr to a file you can inspect under ./logs/litellm
+    command:
+      - sh
+      - -lc
+      - "litellm --config /app/config.yaml --port 4000 --num_workers 2 2>&1 | tee -a /app/logs/litellm.log"
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   # ---------------- Open WebUI ----------------
   openwebui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: openwebui
+    env_file:
+      - .env
     depends_on:
-      - litellm
+      litellm:
+        condition: service_started
     ports:
       - "8080:8080"
     environment:
@@ -120,11 +164,18 @@ services:
     volumes:
       - openwebui_data:/app/backend/data
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   # ---------------- Notion MCP URL proxy shim ----------------
   notion-mcp-proxy:
     build:
       context: ./notion-mcp-proxy
+    env_file:
+      - .env
+    depends_on:
+      langfuse:
+        condition: service_started
     container_name: notion_mcp_proxy
     environment:
       LISTEN_HOST: 0.0.0.0
@@ -134,10 +185,12 @@ services:
       LOG_DIR: /app/logs
       MAX_CAPTURE_BYTES: ${MCP_PROXY_MAX_CAPTURE_BYTES}
     volumes:
-      - ./logs:/app/logs
+      - ./logs/notion-mcp-proxy:/app/logs
     ports:
       - "7331:7331"
     restart: unless-stopped
+    networks:
+      - ai_fortress
 
   # ---------------- Optional ngrok to expose LiteLLM (disabled by default) ----------------
   # To enable: docker compose --profile ngrok up -d
@@ -145,15 +198,25 @@ services:
     image: ngrok/ngrok:latest
     container_name: ngrok
     depends_on:
-      - litellm
+      litellm:
+        condition: service_started
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
     command: ["http", "litellm:4000"]
     restart: unless-stopped
     profiles: ["ngrok"]
+    networks:
+      - ai_fortress
 
 volumes:
-  postgres_data:
   redis_data:
+  postgres_data:
   clickhouse_data:
   openwebui_data:
+
+networks:
+  # A named network that persists across "docker compose up/down" and can be shared
+  # by other compose projects via: external: true, name: ai-fortress
+  ai_fortress:
+    name: ai-fortress
+    driver: bridge

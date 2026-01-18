@@ -60,3 +60,6 @@ After clearing, Langfuse will automatically:
 3. Recreate all tables and indexes
 4. Initialize the database properly
 
+
+
+

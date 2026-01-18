@@ -4,7 +4,7 @@ general_settings:
 litellm_settings:
   # Langfuse callback - uncomment when LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY are set in .env
   # After creating a project in Langfuse UI (http://localhost:3000), add the keys to .env and uncomment:
-  # callbacks: ["langfuse"]
+  callbacks: ["langfuse"]
   # langfuse_host: "os.environ/LANGFUSE_HOST"
   # langfuse_public_key: "os.environ/LANGFUSE_PUBLIC_KEY"
   # langfuse_secret_key: "os.environ/LANGFUSE_SECRET_KEY"

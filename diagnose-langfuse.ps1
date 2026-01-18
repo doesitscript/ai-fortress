@@ -28,3 +28,6 @@ Write-Host "CLICKHOUSE_DATABASE: langfuse" -ForegroundColor White
 Write-Host "DATABASE_URL: postgres://langfuse:change_me_postgres@postgres:5432/langfuse" -ForegroundColor White
 
 
+
+
+

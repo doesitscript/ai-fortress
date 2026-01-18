@@ -1,0 +1,9 @@
+http://localhost:3000
+
+
+ ⠦ Image ghcr.io/berriai/litellm:main-latest [⣿⣿⣿⣿⣿⣿⣿⣄⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣤⣿⣿] 389.3MB / 649.5MB Pulling                34.7s 
+ ✔ Image redis:7-alpine                      Pulled                                                               13.2s 
+ ⠦ Image langfuse/langfuse:3.147.0 [⣀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿] 210.5MB / 308.2MB Pulling                         34.7s 
+ ⠦ Image clickhouse/clickhouse-server:25.8 [⣿⣿⣿⣿⣿⣷⣿⣿⣿⣿] 224.4MB / 228.1MB Pulling                                 34.7s 
+ ⠦ Image ghcr.io/open-webui/open-webui:main [⣿⣀⣿⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣀⣿] 386.4MB / 1.587GB Pulling                          34.7s 
+ ⠦ Image postgres:17 [⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿] 165.5MB / 166.8MB Pulling                                                 34.7s 
